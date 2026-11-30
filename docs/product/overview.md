@@ -8,6 +8,13 @@ This working product brief is based on the public product page reviewed on 2026-
 
 Workflow automation assistant that turns described business processes into tested, monitored workflows for invoicing, onboarding, data syncs, and team handoffs.
 
+## Phase 1 implementation
+
+The local MVP provides three fixed workflow templates (invoice review, employee onboarding, and data-sync preview), synthetic test scenarios, an optional handoff-draft step, and a configurable invoice review threshold. It evaluates a bounded, typed simulation and returns a step trace, policy gates, and planned effects.
+
+The UI/API do not generate arbitrary workflows from free text. No workflow engine, connector, model provider, external action, persistence, or live execution is present. Every simulated effect is informational and is never executed.
+See the [Phase 1 workflow contract](../architecture/workflow-contract.md) for scenario and trace semantics.
+
 ## Primary workflows
 
 - Convert a process into a typed workflow with triggers, conditions, and exception paths.
@@ -19,6 +26,9 @@ Workflow automation assistant that turns described business processes into teste
 - Test before activation; live execution requires an authorized operator.
 - Require approval by default for money movement, customer communications, access changes, and other consequential effects.
 - Enforce idempotency, replay safety, per-step permissions, and complete run-level audit.
+- Phase 1 uses synthetic scenarios only; no shell, arbitrary expression, or user-supplied code is evaluated.
+- Invoice simulation never authorizes or makes payments; onboarding simulation never provisions accounts; sync simulation never writes records.
+- Approval indicators are previews and do not constitute a real approval or production authorization.
 
 ## Acceptance conditions
 

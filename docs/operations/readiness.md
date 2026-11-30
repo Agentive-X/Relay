@@ -2,7 +2,15 @@
 
 ## Current status
 
-No application runtime, deployment, or operational controls are present in this starter repository; production readiness is not established.
+The repository includes a local template designer and synthetic simulator only. Production readiness is not established; no workflow engine, connectors, identity, persistence, or deployment is configured.
+
+## Local MVP
+
+- Start the API bound to loopback on port 8002 and the Vite UI on port 5175.
+- The UI proxies `/api` to the local API; no public service or external provider is contacted.
+- The simulator evaluates only three fixed templates against built-in synthetic scenarios.
+- Every result is a preview; no external effects occur, even when a step is marked planned or approval-required.
+- The invoice threshold is bounded; invalid schema, required fields, and oversized sync previews stop at explicit gates.
 
 ## Before any production launch
 
