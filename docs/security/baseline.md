@@ -20,6 +20,8 @@ This baseline is a set of required design goals, not evidence that controls are 
 
 Duplicate payments/messages, unsafe generated workflows, privilege escalation, retries after partial completion, and cross-tenant execution. Use simulation, policy validation, idempotency, kill switches, and compensation plans.
 
+The Phase 1 simulator has no workflow execution path or connector credentials. Its synthetic traces do not prove that future live approvals, idempotency, isolation, or kill switches work.
+
 ## Compliance boundary
 
 Assess legal obligations from actual data, customer relationship, compensation, workflow, and jurisdiction. Do not rely on product disclaimers alone. No HIPAA, GLBA/FTC Safeguards, securities, tax, legal-practice, or other compliance claim is made by this document.
