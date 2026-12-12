@@ -117,6 +117,35 @@ export type LintResult = {
   limitations: string[];
 };
 
+export type DryRunStep = {
+  step_id: string;
+  kind: string;
+  connector: string | null;
+  status: "succeeded" | "failed" | "skipped" | "blocked" | "rejected" | "compensated" | "not_run";
+  attempts: number;
+  note: string;
+};
+export type DryRunResult = {
+  run_id: string;
+  outcome: "completed" | "halted" | "waiting_for_approval" | "rejected";
+  steps: DryRunStep[];
+  would_be_external_calls: Record<"internal" | "customer" | "financial", number>;
+  audit_log: { seq: number; step_id: string | null; event: string; detail: string }[];
+  limitations: string[];
+};
+export type ApprovalDecision = { approver: string; decision: "approved" | "rejected" };
+
+export function dryRunWorkflow(
+  definition: unknown,
+  approvals: Record<string, ApprovalDecision>,
+  stubFailures: Record<string, number>,
+): Promise<DryRunResult> {
+  return requestJson<DryRunResult>("/api/workflows/dry-run", {
+    method: "POST",
+    body: JSON.stringify({ definition, approvals, stub_failures: stubFailures }),
+  });
+}
+
 export function lintWorkflow(definition: unknown): Promise<LintResult> {
   return requestJson<LintResult>("/api/workflows/lint", { method: "POST", body: JSON.stringify(definition) });
 }

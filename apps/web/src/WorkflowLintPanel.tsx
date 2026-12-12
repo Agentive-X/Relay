@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { lintWorkflow, type LintResult } from "./api";
+import { dryRunWorkflow, lintWorkflow, type ApprovalDecision, type DryRunResult, type LintResult } from "./api";
+
+const OUTCOME_LABEL: Record<DryRunResult["outcome"], string> = {
+  completed: "Completed",
+  halted: "Halted after a failure",
+  waiting_for_approval: "Waiting for approval",
+  rejected: "Stopped: approval rejected",
+};
 
 const EXAMPLE = {
   name: "Invoice approval",
@@ -23,19 +30,46 @@ export function WorkflowLintPanel() {
   const [source, setSource] = useState(JSON.stringify(EXAMPLE, null, 2));
   const [result, setResult] = useState<LintResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [approved, setApproved] = useState<Record<string, boolean>>({});
+  const [failStep, setFailStep] = useState("");
+  const [dryRun, setDryRun] = useState<DryRunResult | null>(null);
+
+  const parse = (): unknown => {
+    try {
+      return JSON.parse(source);
+    } catch {
+      setError("The definition is not valid JSON.");
+      return undefined;
+    }
+  };
+
+  const runDry = async () => {
+    setError(null);
+    setDryRun(null);
+    const definition = parse();
+    if (definition === undefined || !result) return;
+    const approvals: Record<string, ApprovalDecision> = {};
+    for (const gate of result.approval_gates) {
+      approvals[gate] = { approver: "Dry-run reviewer", decision: approved[gate] ? "approved" : "rejected" };
+    }
+    try {
+      setDryRun(await dryRunWorkflow(definition, approvals, failStep ? { [failStep]: 99 } : {}));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "The dry run could not be started.");
+    }
+  };
 
   const run = async () => {
     setError(null);
     setResult(null);
-    let definition: unknown;
+    setDryRun(null);
+    const definition = parse();
+    if (definition === undefined) return;
     try {
-      definition = JSON.parse(source);
-    } catch {
-      setError("The definition is not valid JSON.");
-      return;
-    }
-    try {
-      setResult(await lintWorkflow(definition));
+      const lint = await lintWorkflow(definition);
+      setResult(lint);
+      setApproved(Object.fromEntries(lint.approval_gates.map((gate) => [gate, true])));
+      setFailStep("");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "The definition could not be checked.");
     }
@@ -66,6 +100,49 @@ export function WorkflowLintPanel() {
             </ul>
           )}
           <ul>{result.limitations.map((item) => <li key={item}>{item}</li>)}</ul>
+          {result.dry_run_allowed && (
+            <fieldset>
+              <legend>Dry run with stub connectors</legend>
+              {result.approval_gates.map((gate) => (
+                <label key={gate}>
+                  <input
+                    type="checkbox"
+                    checked={approved[gate] ?? false}
+                    onChange={(e) => setApproved({ ...approved, [gate]: e.target.checked })}
+                  />{" "}
+                  Approve {gate} (unchecked = rejected)
+                </label>
+              ))}
+              <label htmlFor="fail-step">Simulate a failing step</label>
+              <select id="fail-step" value={failStep} onChange={(e) => setFailStep(e.target.value)}>
+                <option value="">None</option>
+                {result.execution_order.map((id) => <option key={id} value={id}>{id}</option>)}
+              </select>
+              <button type="button" onClick={() => void runDry()}>Dry run</button>
+            </fieldset>
+          )}
+        </div>
+      )}
+      {dryRun && (
+        <div aria-live="polite">
+          <p><strong>{OUTCOME_LABEL[dryRun.outcome]}</strong> · run {dryRun.run_id}</p>
+          <p>
+            Would-be external calls: {dryRun.would_be_external_calls.financial} financial,{" "}
+            {dryRun.would_be_external_calls.customer} customer, {dryRun.would_be_external_calls.internal} internal.
+          </p>
+          <ol>
+            {dryRun.steps.map((s) => (
+              <li key={s.step_id}>
+                <strong>{s.step_id}</strong> ({s.kind}{s.connector ? ` via ${s.connector}` : ""}): {s.status.replace("_", " ")}
+                {s.attempts > 1 ? `, ${s.attempts} attempts` : ""}. {s.note}
+              </li>
+            ))}
+          </ol>
+          <details>
+            <summary>Audit log ({dryRun.audit_log.length} events)</summary>
+            <ol>{dryRun.audit_log.map((e) => <li key={e.seq}>{e.step_id ? `[${e.step_id}] ` : ""}{e.event}: {e.detail}</li>)}</ol>
+          </details>
+          <ul>{dryRun.limitations.map((item) => <li key={item}>{item}</li>)}</ul>
         </div>
       )}
     </section>
