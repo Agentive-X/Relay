@@ -10,6 +10,7 @@ Relay is intended to turn business processes into tested, monitored workflows fo
 
 This repository currently provides a local workflow-template designer and deterministic simulator. Choose one of three fixed templates, select a synthetic scenario, configure a bounded invoice review threshold, and optionally include a handoff draft step.
 
+- A workflow definition linter (`POST /api/workflows/lint`) checks declarative definitions for structure and policy and returns a dry-run order; see [docs/HANDOFF.md](docs/HANDOFF.md).
 - No free-text-to-workflow model or arbitrary workflow code.
 - No connector credentials, connected apps, external requests, or workflow engine.
 - No tasks, messages, accounts, invoices, payments, or destination records are created.

@@ -107,3 +107,7 @@ footer { display: flex; justify-content: space-between; gap: 16px; padding: 27px
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+.lint-panel { margin-top: 32px; }
+.lint-panel textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 0.85rem; }
+.lint-error strong { color: #b42318; }
+.lint-warning strong { color: #b54708; }
