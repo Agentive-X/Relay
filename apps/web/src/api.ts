@@ -70,6 +70,11 @@ function getErrorMessage(payload: unknown, status: number): string {
     if (typeof body.detail === "string") {
       return body.detail;
     }
+    if (Array.isArray(body.detail)) {
+      return body.detail
+        .map((item) => (isRecord(item) && typeof item.msg === "string" ? `${(item.loc as unknown[] | undefined)?.slice(1).join(".") ?? ""}: ${item.msg}` : "Invalid definition."))
+        .join(" ");
+    }
   }
   return `Relay request failed with HTTP ${status}.`;
 }
@@ -100,4 +105,18 @@ export function simulateWorkflow(
     method: "POST",
     body: JSON.stringify(request),
   });
+}
+
+export type LintFinding = { severity: "error" | "warning"; step_id: string | null; rule: string; message: string };
+export type LintResult = {
+  name: string;
+  dry_run_allowed: boolean;
+  execution_order: string[];
+  approval_gates: string[];
+  findings: LintFinding[];
+  limitations: string[];
+};
+
+export function lintWorkflow(definition: unknown): Promise<LintResult> {
+  return requestJson<LintResult>("/api/workflows/lint", { method: "POST", body: JSON.stringify(definition) });
 }

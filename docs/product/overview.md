@@ -38,6 +38,10 @@ See the [Phase 1 workflow contract](../architecture/workflow-contract.md) for sc
 - Failures, incomplete data, and escalation are visible; retries do not duplicate irreversible work.
 - Domain evaluation uses reviewed synthetic cases and named acceptance thresholds.
 
+## Implementation update (2026-12-12)
+
+Declarative workflow definitions can be checked with `POST /api/workflows/lint`: structural validation plus policy rules (approval before financial/customer-impacting steps, idempotency keys, bounded retries, no inline credentials). Nothing is executed. See [HANDOFF](../HANDOFF.md).
+
 ## Open product decisions
 
 - Choose workflow engine and connector model only after current-stack and reliability review.

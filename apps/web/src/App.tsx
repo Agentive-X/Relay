@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { WorkflowLintPanel } from "./WorkflowLintPanel";
 import {
   getWorkflowTemplates,
   simulateWorkflow,
@@ -322,6 +323,7 @@ export function App() {
         <span>Relay Phase 1 · Local synthetic workflow simulator</span>
         <span>Preview output is not authorization to run a real workflow.</span>
       </footer>
+      <WorkflowLintPanel />
     </main>
   );
 }
